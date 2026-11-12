@@ -3,12 +3,35 @@ Template Flask Login -> Dashboard
 Deploy: Vercel | Database: Supabase (PostgreSQL)
 """
 import os
+from datetime import datetime, timedelta, timezone
 from functools import wraps
+
+# Zona waktu WIB (Asia/Jakarta, UTC+7) dengan fallback aman
+try:
+    from zoneinfo import ZoneInfo
+    WIB = ZoneInfo("Asia/Jakarta")
+except Exception:
+    WIB = timezone(timedelta(hours=7))
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.pool import NullPool
 from werkzeug.security import check_password_hash
+
+
+def to_wib(dt):
+    """Konversi objek datetime atau string timestamp UTC ke zona waktu WIB (UTC+7)."""
+    if not dt:
+        return None
+    if isinstance(dt, str):
+        try:
+            dt = datetime.fromisoformat(dt)
+        except Exception:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(WIB)
+
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "ganti-secret-key-ini")
@@ -36,6 +59,7 @@ class User(db.Model):
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     nama = db.Column(db.String(100))
+    created_at = db.Column(db.DateTime, default=db.func.now())
 
 
 def login_required(view):
@@ -73,8 +97,95 @@ def login():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    total_user = User.query.count()
-    return render_template("dashboard.html", nama=session["nama"], total_user=total_user)
+    # Waktu sekarang di zona WIB (UTC+7)
+    now_wib = datetime.now(WIB)
+    today_wib = now_wib.date()
+
+    try:
+        total_user = User.query.count()
+    except Exception:
+        total_user = 0
+
+    # Siapkan rentang 7 hari terakhir dalam penanggalan WIB
+    labels_7_hari = []
+    data_7_hari = [0] * 7
+    days_map = {}
+    bulan_singkat = [
+        "", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ]
+
+    for i in range(7):
+        d = (now_wib - timedelta(days=6 - i)).date()
+        labels_7_hari.append(f"{d.day} {bulan_singkat[d.month]}")
+        days_map[d] = i
+
+    # Hitung pendaftaran per hari & user hari ini berdasarkan zona waktu WIB
+    user_hari_ini = 0
+    try:
+        all_created = User.query.with_entities(User.created_at).all()
+        for (u_created,) in all_created:
+            u_wib = to_wib(u_created)
+            if u_wib:
+                u_date = u_wib.date()
+                if u_date in days_map:
+                    data_7_hari[days_map[u_date]] += 1
+                if u_date == today_wib:
+                    user_hari_ini += 1
+    except Exception:
+        pass
+
+    user_7_hari = sum(data_7_hari)
+    user_lama = max(0, total_user - user_7_hari)
+
+    chart_line = {
+        "labels": labels_7_hari,
+        "data": data_7_hari,
+    }
+
+    chart_donut = {
+        "labels": ["User Baru (7 Hari)", "User Lama"],
+        "data": [user_7_hari, user_lama],
+    }
+
+    # Ambil 5 user terbaru dengan tanggal daftar dalam format WIB
+    latest_users = []
+    try:
+        raw_latest = User.query.order_by(User.id.desc()).limit(5).all()
+        for u in raw_latest:
+            u_wib = to_wib(u.created_at) if hasattr(u, "created_at") else None
+            tgl_str = u_wib.strftime("%d %b %Y, %H:%M WIB") if u_wib else "-"
+            latest_users.append({
+                "id": u.id,
+                "username": u.username,
+                "nama": u.nama or u.username,
+                "initial": (u.nama or u.username or "U")[0].upper(),
+                "tanggal_daftar": tgl_str,
+                "status": "Aktif",
+            })
+    except Exception:
+        pass
+
+    hari_indo = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+    bulan_indo = [
+        "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ]
+    tanggal_hari_ini = f"{hari_indo[now_wib.weekday()]}, {now_wib.day} {bulan_indo[now_wib.month]} {now_wib.year}"
+
+    nama_user = session.get("nama") or "Pengguna"
+
+    return render_template(
+        "dashboard.html",
+        nama=nama_user,
+        total_user=total_user,
+        user_hari_ini=user_hari_ini,
+        user_7_hari=user_7_hari,
+        tanggal_hari_ini=tanggal_hari_ini,
+        chart_line=chart_line,
+        chart_donut=chart_donut,
+        latest_users=latest_users,
+    )
 
 
 @app.route("/logout")

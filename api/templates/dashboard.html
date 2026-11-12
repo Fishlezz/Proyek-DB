@@ -1,26 +1,305 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-<nav style="background:#1e293b; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
-  <strong>Dashboard</strong>
-  <a class="btn" href="{{ url_for('logout') }}" style="background:#ef4444; padding:8px 14px;">Logout</a>
-</nav>
+<!-- Header Bergradasi Indigo ke Teal -->
+<header style="background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%); color: #ffffff; padding: 36px 20px; box-shadow: 0 4px 20px rgba(79, 70, 229, 0.15);">
+  <div style="max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div>
+      <div style="font-size: 14px; color: rgba(255, 255, 255, 0.9); margin-bottom: 6px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.15); padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>{{ tanggal_hari_ini }} (WIB)</span>
+      </div>
+      <h1 style="margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">Selamat datang, {{ nama }} 👋</h1>
+    </div>
+    <div>
+      <a class="btn" href="{{ url_for('logout') }}" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: #ffffff; backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: background 0.2s ease, transform 0.1s ease;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+</header>
 
-<main style="max-width:900px; margin:24px auto; padding:0 16px;">
-  <div class="card" style="margin-bottom:16px;">
-    <h2 style="margin-top:0;">Selamat datang, {{ nama }} 👋</h2>
-    <p style="margin-bottom:0; color:#475569;">Anda berhasil login. Data diambil dari database Supabase.</p>
+<main style="max-width: 1080px; margin: 32px auto; padding: 0 20px;">
+  <!-- 3 Kartu Statistik Berdampingan -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+    <!-- Kartu 1: Total User (Indigo) -->
+    <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 24px;">
+      <div>
+        <div style="color: #64748b; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Total User</div>
+        <div style="font-size: 34px; font-weight: 700; color: #0f172a; line-height: 1;">{{ total_user }}</div>
+        <div style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Semua akun terdaftar</div>
+      </div>
+      <div style="width: 56px; height: 56px; border-radius: 14px; background: #eef2ff; color: #4f46e5; border: 1px solid #e0e7ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Kartu 2: User Baru Hari Ini (Teal) -->
+    <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 24px;">
+      <div>
+        <div style="color: #64748b; font-size: 14px; font-weight: 500; margin-bottom: 6px;">User Baru Hari Ini</div>
+        <div style="font-size: 34px; font-weight: 700; color: #0f172a; line-height: 1;">{{ user_hari_ini }}</div>
+        <div style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Pendaftaran hari ini (WIB)</div>
+      </div>
+      <div style="width: 56px; height: 56px; border-radius: 14px; background: #ccfbf1; color: #0d9488; border: 1px solid #99f6e4; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Kartu 3: User Baru 7 Hari Terakhir (Amber) -->
+    <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 24px;">
+      <div>
+        <div style="color: #64748b; font-size: 14px; font-weight: 500; margin-bottom: 6px;">User Baru 7 Hari Terakhir</div>
+        <div style="font-size: 34px; font-weight: 700; color: #0f172a; line-height: 1;">{{ user_7_hari }}</div>
+        <div style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Aktivitas 7 hari terakhir (WIB)</div>
+      </div>
+      <div style="width: 56px; height: 56px; border-radius: 14px; background: #fef3c7; color: #d97706; border: 1px solid #fde68a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+      </div>
+    </div>
   </div>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-    <div class="card">
-      <div style="color:#64748b; font-size:14px;">Total User</div>
-      <div style="font-size:32px; font-weight:700;">{{ total_user }}</div>
+  <!-- Baris Visualisasi Grafik: Garis (2/3) dan Donut (1/3) -->
+  <style>
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+    /* Responsif: Di layar < 800px grafik tersusun ke bawah */
+    @media (max-width: 800px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <div class="charts-row">
+    <!-- Grafik Garis: Pendaftaran User (Lebar 2/3) -->
+    <div class="card" style="display: flex; flex-direction: column; padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <div>
+          <h3 style="margin: 0; font-size: 17px; font-weight: 700;">Pendaftaran User</h3>
+          <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">Jumlah user baru per hari selama 7 hari terakhir (WIB)</p>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 12px; background: #eef2ff; color: #4f46e5; border-radius: 20px;">7 Hari Terakhir (WIB)</span>
+      </div>
+      <div style="position: relative; flex-grow: 1; min-height: 270px;">
+        <canvas id="lineChart"></canvas>
+      </div>
     </div>
-    <div class="card">
-      <div style="color:#64748b; font-size:14px;">Status Database</div>
-      <div style="font-size:20px; font-weight:700; color:#16a34a;">Terhubung</div>
+
+    <!-- Grafik Donut: Komposisi User (Lebar 1/3) -->
+    <div class="card" style="display: flex; flex-direction: column; padding: 24px;">
+      <div style="margin-bottom: 18px;">
+        <h3 style="margin: 0; font-size: 17px; font-weight: 700;">Komposisi User</h3>
+        <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">User baru 7 hari vs user lama</p>
+      </div>
+      <div style="position: relative; flex-grow: 1; display: flex; align-items: center; justify-content: center; min-height: 270px;">
+        <canvas id="donutChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel User Terbaru (5 User Terakhir) -->
+  <div class="card" style="margin-top: 24px; padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 700;">User Terbaru</h3>
+        <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">Daftar 5 pengguna terakhir yang terdaftar di sistem (Waktu Indonesia Barat / UTC+7)</p>
+      </div>
+      <span style="font-size: 12px; font-weight: 600; padding: 4px 12px; background: #eef2ff; color: #4f46e5; border-radius: 20px;">5 User Terakhir</span>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">
+            <th style="padding: 12px 16px;">Nama</th>
+            <th style="padding: 12px 16px;">Username</th>
+            <th style="padding: 12px 16px;">Tanggal Daftar (WIB)</th>
+            <th style="padding: 12px 16px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in latest_users %}
+          <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 14px 16px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);">
+                  {{ u.initial }}
+                </div>
+                <span style="font-weight: 600; color: #0f172a;">{{ u.nama }}</span>
+              </div>
+            </td>
+            <td style="padding: 14px 16px; color: #64748b;">@{{ u.username }}</td>
+            <td style="padding: 14px 16px; color: #64748b; font-variant-numeric: tabular-nums;">{{ u.tanggal_daftar }}</td>
+            <td style="padding: 14px 16px;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #dcfce7; color: #15803d; border-radius: 9999px; font-size: 12px; font-weight: 600; border: 1px solid #bbf7d0;">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                Aktif
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="padding: 24px 16px; text-align: center; color: #94a3b8;">Belum ada user terdaftar.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Info Status Koneksi Database -->
+  <div class="card" style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 600;">Status Database Supabase</h3>
+      <p style="margin: 0; color: #64748b; font-size: 14px;">Data tersinkronisasi secara real-time melalui PostgreSQL Transaction Pooler.</p>
+    </div>
+    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; background: #ccfbf1; color: #0d9488; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #99f6e4;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: #0d9488; display: inline-block;"></span>
+      Terhubung
     </div>
   </div>
 </main>
+
+<!-- CDN Chart.js v4.4.1 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // Data dari backend route /dashboard via filter tojson
+  const lineDataRaw = {{ chart_line | tojson }};
+  const donutDataRaw = {{ chart_donut | tojson }};
+
+  // 1. Inisialisasi Grafik Garis: Pendaftaran User (Warna Indigo dengan gradasi & monotone cubic interpolation)
+  const lineCanvas = document.getElementById('lineChart');
+  const lineCtx = lineCanvas.getContext('2d');
+
+  const indigoGradient = lineCtx.createLinearGradient(0, 0, 0, 270);
+  indigoGradient.addColorStop(0, 'rgba(79, 70, 229, 0.40)');
+  indigoGradient.addColorStop(1, 'rgba(79, 70, 229, 0.00)');
+
+  new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: lineDataRaw.labels,
+      datasets: [{
+        label: 'User Baru (WIB)',
+        data: lineDataRaw.data,
+        borderColor: '#4f46e5',
+        backgroundColor: indigoGradient,
+        fill: true,
+        cubicInterpolationMode: 'monotone',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#4f46e5',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#4f46e5',
+        pointHoverBorderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: 'Plus Jakarta Sans', size: 13 },
+          bodyFont: { family: 'Plus Jakarta Sans', size: 13 },
+          padding: 10,
+          cornerRadius: 8,
+          displayColors: false
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            font: { family: 'Plus Jakarta Sans', size: 12 },
+            color: '#64748b'
+          }
+        },
+        y: {
+          beginAtZero: true,
+          grid: {
+            color: '#f1f5f9'
+          },
+          ticks: {
+            stepSize: 1,
+            precision: 0,
+            font: { family: 'Plus Jakarta Sans', size: 12 },
+            color: '#64748b'
+          }
+        }
+      }
+    }
+  });
+
+  // 2. Inisialisasi Grafik Donut: Komposisi User (Warna Teal dan Indigo Muda)
+  const donutCanvas = document.getElementById('donutChart');
+  const donutCtx = donutCanvas.getContext('2d');
+
+  new Chart(donutCtx, {
+    type: 'doughnut',
+    data: {
+      labels: donutDataRaw.labels,
+      datasets: [{
+        data: donutDataRaw.data,
+        backgroundColor: ['#0d9488', '#a5b4fc'],
+        hoverBackgroundColor: ['#0f766e', '#818cf8'],
+        borderColor: '#ffffff',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '70%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 12,
+            boxHeight: 12,
+            borderRadius: 6,
+            usePointStyle: true,
+            pointStyle: 'circle',
+            font: { family: 'Plus Jakarta Sans', size: 12, weight: '500' },
+            color: '#334155',
+            padding: 16
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: 'Plus Jakarta Sans', size: 13 },
+          bodyFont: { family: 'Plus Jakarta Sans', size: 13 },
+          padding: 10,
+          cornerRadius: 8
+        }
+      }
+    }
+  });
+</script>
 {% endblock %}
